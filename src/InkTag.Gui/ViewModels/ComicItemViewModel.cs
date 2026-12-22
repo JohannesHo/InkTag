@@ -505,6 +505,10 @@ public partial class ComicItemViewModel : ObservableValidator
             e.PropertyName != nameof(IsDirty) && 
             e.PropertyName != nameof(FilePath) &&
             e.PropertyName != nameof(FileName) &&
+            // Pure UI state: selecting a grid row flips IsActive on the outgoing and incoming
+            // item (see MainWindowViewModel.ActiveComic). It is not an edit and must never
+            // mark the comic as MODIFIED.
+            e.PropertyName != nameof(IsActive) &&
             e.PropertyName != nameof(CoverImage) && 
             e.PropertyName != nameof(CoverHash) &&
             e.PropertyName != nameof(HasErrors) &&

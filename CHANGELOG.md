@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **CI Workflow**: Added `.github/workflows/ci.yml` to build `InkTag.slnx` and run the unit tests on Ubuntu, Windows, and macOS for every push to `main` and every pull request, so platform-specific test failures surface before a release tag is pushed.
 
+### Fixed
+- **Selecting a grid row marked the comic MODIFIED**: Moving the selection in the main grid updates `ActiveComic`, which flips the purely visual `IsActive` flag on the outgoing and incoming `ComicItemViewModel`. The generic dirty tracker in `PropertyChanged` treated any property change that wasn't explicitly blacklisted as an edit, so rows changed their Status badge to MODIFIED without any content change (and inflated the Modified count / Save-enabled state). `IsActive` is now excluded from dirty tracking; genuine field edits still mark comics dirty (2 regression tests).
+
 ---
 
 ## [0.17.0] - 2026-12-21

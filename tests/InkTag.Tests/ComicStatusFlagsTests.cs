@@ -55,4 +55,30 @@ public class ComicStatusFlagsTests
 
         Assert.False(c.IsDirty);
     }
+
+    [Fact]
+    public void RowSelection_IsActiveToggle_DoesNotMarkComicDirty()
+    {
+        // Regression: clicking a row in the main grid moves ActiveComic, which flips IsActive
+        // on the outgoing and the incoming item. IsActive is pure UI state — the badge must
+        // stay TAGGED, not MODIFIED.
+        var c = Make(new ComicInfo { Series = "Batman", Title = "Issue" });
+        Assert.False(c.IsDirty);
+
+        c.IsActive = true;
+        Assert.False(c.IsDirty);
+
+        c.IsActive = false;
+        Assert.False(c.IsDirty);
+        AssertOnly(c, "TAGGED");
+    }
+
+    [Fact]
+    public void RealMetadataEdit_StillMarksComicDirty()
+    {
+        // Counterpart of the IsActive exemption: genuine field edits must keep setting the flag.
+        var c = Make(new ComicInfo { Series = "Batman", Title = "Issue" });
+        c.Series = "Batman Beyond";
+        Assert.True(c.IsDirty);
+    }
 }

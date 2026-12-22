@@ -17,6 +17,22 @@ This file is the living ledger for tracking manual quality assurance activities,
 
 ## ⏳ Pending Manual Verification
 
+### [Grid]: Row Selection Must Not Flip Status to MODIFIED
+* **Branch / Commit:** `fix/grid-selection-dirty-state`
+* **Date Added:** 2026-12-22
+* **Target Subsystems:** `InkTag.Gui` (`ComicItemViewModel` dirty tracking, main grid)
+* **Environment / OS:** Any
+* **Goal:** Verify that merely clicking through rows keeps clean comics at TAGGED, and that real edits still turn them MODIFIED.
+
+#### Manual Test Steps:
+- [ ] **Step 1:** Load the library, click through several tagged rows (single and multi-select). Expected: Status badges stay `TAGGED`; the Overview "Modified" count stays 0; Save stays disabled.
+- [ ] **Step 2:** Edit a field on one row (e.g. Title in the details panel). Expected: that row flips to `MODIFIED`, count = 1.
+- [ ] **Step 3:** Click away to other rows and back. Expected: the edited row stays `MODIFIED`, untouched rows stay `TAGGED`.
+- [ ] **Step 4:** Save all, then click around again. Expected: everything back to `TAGGED`, no new MODIFIED.
+
+#### Tester Notes:
+- 
+
 ### [UI Review]: Grid Rename, Status Column, Distinct Icons, Accessible Names, De-duplicated Info
 * **Branch / Commit:** `feat/ui-review-quick-fixes`
 * **Date Added:** 2026-12-21
