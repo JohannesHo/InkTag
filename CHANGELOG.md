@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **CI Workflow**: Added `.github/workflows/ci.yml` to build `InkTag.slnx` and run the unit tests on Ubuntu, Windows, and macOS for every push to `main` and every pull request, so platform-specific test failures surface before a release tag is pushed.
 
+### Fixed
+- **Rename Template Persistence**: The Rename Preview dialog now remembers the template used last. Previously the dialog always reopened with the default `{Series} #{Number:3} ({Year})` pattern, forcing users to re-type a custom template (e.g. `{Series} #{Number:3} ({Year})[{Publisher}]`) in every session. The pattern in use when a rename is committed is stored in `settings.json` (`RenamePreviewTemplate`); on the next open an exact preset match re-selects that preset and anything else restores the "Custom Template..." selection with the saved pattern pre-filled.
+
 ---
 
 ## [0.17.0] - 2026-12-21

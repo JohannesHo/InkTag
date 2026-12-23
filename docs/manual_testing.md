@@ -17,6 +17,19 @@ This file is the living ledger for tracking manual quality assurance activities,
 
 ## ⏳ Pending Manual Verification
 
+### [Bug]: Rename Dialog Forgets Custom Template
+* **Branch / Commit:** `fix/rename-template-persistence`
+* **Date Added:** 2026-12-23
+* **Target Subsystems:** `InkTag.Gui` (`RenamePreviewWindow`, `RenamePreviewViewModel`), `InkTag.Core` (`AppSettings`)
+* **Environment / OS:** Any
+* **Goal:** Verify the Rename Preview dialog remembers its template (custom and preset) across application restarts.
+
+#### Manual Test Steps:
+- [ ] **Step 1 (Custom template persists):** Open a folder → select a comic → Grid ▸ "Preview Rename...". Choose "Custom Template..." and type `{Series} #{Number:3} ({Year})[{Publisher}]`. Perform a rename (or click Rename with at least one selected row). Close the dialog and quit/restart InkTag. Expected: reopening "Preview Rename..." shows "Custom Template..." selected with `{Series} #{Number:3} ({Year})[{Publisher}]` in the pattern box, previews generated with it.
+- [ ] **Step 2 (Preset persists):** In the dialog select preset "2" (`{Series} #{Number:3} - {Title} ({Year})`) and commit a rename. Restart. Expected: the dialog reopens with that preset selected (not "Custom Template...", not preset 1).
+- [ ] **Step 3 (Cancel does not persist):** Reopen the dialog (showing the previous template), switch to another template, and click **Cancel** without renaming. Restart. Expected: the dialog still shows the template from the last *committed* rename.
+- [ ] **Step 4 (Settings file):** Check `~/.config/InkTag/settings.json` contains `"RenamePreviewTemplate": "<last committed pattern>"`.
+
 ### [UI Review]: Grid Rename, Status Column, Distinct Icons, Accessible Names, De-duplicated Info
 * **Branch / Commit:** `feat/ui-review-quick-fixes`
 * **Date Added:** 2026-12-21

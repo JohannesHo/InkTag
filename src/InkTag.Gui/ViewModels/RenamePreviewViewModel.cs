@@ -12,6 +12,7 @@ namespace InkTag.Gui.ViewModels;
 public class RenamePreviewViewModel : ObservableObject
 {
     private readonly List<(string FilePath, ComicInfo Comic)> _sourceItems;
+    private readonly InkTag.Core.Configuration.AppSettingsService? _settingsService;
 
     public ObservableCollection<RenameItemPreviewViewModel> Items { get; } = new();
 
@@ -94,10 +95,57 @@ public class RenamePreviewViewModel : ObservableObject
 
     public bool CanExecuteRename => Items.Any(i => i.IsSelected && i.HasChange && !i.HasCollision);
 
-    public RenamePreviewViewModel(IEnumerable<(string FilePath, ComicInfo Comic)> items)
+    public RenamePreviewViewModel(IEnumerable<(string FilePath, ComicInfo Comic)> items,
+        InkTag.Core.Configuration.AppSettingsService? settingsService = null)
     {
         _sourceItems = items.ToList();
+        _settingsService = settingsService ?? new InkTag.Core.Configuration.AppSettingsService();
+        RestorePersistedTemplate();
         GeneratePreviews();
+    }
+
+    /// <summary>
+    /// Pre-selects the template used in the previous session: an exact preset match
+    /// selects that preset; anything else (e.g. a hand-written pattern) restores the
+    /// "Custom Template..." selection with the saved pattern in the text box.
+    /// </summary>
+    private void RestorePersistedTemplate()
+    {
+        string saved = _settingsService?.Settings.RenamePreviewTemplate ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(saved))
+        {
+            return;
+        }
+
+        int presetIndex = -1;
+        for (int i = 0; i < TemplatePresets.Count - 1; i++)
+        {
+            if (string.Equals(TemplatePresets[i], saved, StringComparison.Ordinal))
+            {
+                presetIndex = i;
+                break;
+            }
+        }
+
+        // Assign backing fields directly: the public setters regenerate previews,
+        // which would run twice before the initial GeneratePreviews() call.
+        _selectedPresetIndex = presetIndex >= 0 ? presetIndex : TemplatePresets.Count - 1;
+        _templatePattern = saved;
+    }
+
+    /// <summary>
+    /// Persists the current template so the Rename dialog reopens with it next session.
+    /// Called when the user commits a rename.
+    /// </summary>
+    public void SaveTemplatePreference()
+    {
+        if (_settingsService == null)
+        {
+            return;
+        }
+
+        _settingsService.Settings.RenamePreviewTemplate = _templatePattern;
+        _settingsService.SaveSettings();
     }
 
     public void GeneratePreviews()
@@ -134,9 +182,12 @@ public class RenamePreviewViewModel : ObservableObject
     {
         var targetPreviews = Items.Where(i => i.IsSelected).Select(i => i.Preview).ToList();
 
-        return await Task.Run(() =>
+        var result = await Task.Run(() =>
         {
             return ComicFileRenamer.ExecuteBatchRename(targetPreviews);
         });
+
+        SaveTemplatePreference();
+        return result;
     }
 }

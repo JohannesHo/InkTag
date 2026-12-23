@@ -26,6 +26,13 @@ public class AppSettings
     public bool EnableDebugLogging { get; set; } = false;
     public bool BulkScrapeAutoRenameFiles { get; set; } = false;
     public string BulkScrapeRenameTemplate { get; set; } = "{Series} #{Number:3} ({Year})";
+
+    /// <summary>
+    /// Last template used in the Rename Preview dialog — either one of the preset
+    /// patterns or a user-defined custom pattern. Empty falls back to
+    /// ComicFileRenamer.DefaultTemplate.
+    /// </summary>
+    public string RenamePreviewTemplate { get; set; } = string.Empty;
     public List<string> AllowedRootPaths { get; set; } = new();
     public bool ClearLegacyZipCommentsOnUpgrade { get; set; } = true;
     public bool WriteTaggingAttributionToNotes { get; set; } = true;
